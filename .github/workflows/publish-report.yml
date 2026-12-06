@@ -1,0 +1,67 @@
+
+name: Publish Quarto Report
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'reports/**'
+      - 'results/**'
+      - '.github/workflows/publish-report.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Prepare website files
+        run: |
+          mkdir -p _site/reports
+          mkdir -p _site/results
+
+          cp reports/qmd_example.html _site/reports/
+          cp -R reports/qmd_example_files _site/reports/
+          cp results/horse_pops_plot.png _site/results/
+          cp results/horse_pop_plot_largest_sd.png _site/results/
+
+          cat > _site/index.html <<'EOF'
+          <!DOCTYPE html>
+          <html>
+          <head>
+            <meta http-equiv="refresh" content="0; url=reports/qmd_example.html">
+            <title>Historical Horse Population in Canada</title>
+          </head>
+          <body>
+            <a href="reports/qmd_example.html">View the report</a>
+          </body>
+          </html>
+          EOF
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
