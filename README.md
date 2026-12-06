@@ -52,6 +52,12 @@ then run:
 docker compose down
 ```
 
+### Report
+
+The rendered report for this assignment is available on GitHub Pages:
+
+[Historical Horse Population in Canada](https://gabriellaangelica.github.io/DSCI_522_dsci-individual-assignment-quarto-r/reports/qmd_example.html)
+
 ## Developer notes (teaching team)
 
 The image is built from the `Dockerfile`:
